@@ -17,88 +17,21 @@ import {
 import { PublicNavbar } from '../components/layout/PublicNavbar';
 import { HeroFlange3D } from '../components/three/HeroFlange3D';
 import { ExplodedFlange3D } from '../components/three/ExplodedFlange3D';
-import { ReferenceModel3DViewer } from '../components/three/ReferencePartModels';
-import {
-  HARDWARE_MODEL_SPECS,
-  type HardwareModelId,
-} from '../components/three/hardwareSpecs';
+import { HARDWARE_MODEL_SPECS } from '../components/three/hardwareSpecs';
 import { AlignmentDemo } from '../components/animations/AlignmentDemo';
 import { InspectionScanDemo } from '../components/animations/InspectionScanDemo';
+import { ExpandableParagraph } from '../components/ExpandableParagraph';
 import { FeatureStatusChip } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
+import { localizeHardwareSpec } from '../i18n/localizedData';
 import { SPRING_TRANSITION } from '../lib/motion';
 import type { FeatureStatus, LanguageCode } from '../types/inspection';
-
-const MODEL_IDS: HardwareModelId[] = ['model-a', 'model-b', 'model-c', 'model-d'];
-
-const PIPELINE_STAGES = [
-  {
-    num: '01',
-    title: 'Read Drawing',
-    detail: 'Extract features in millimetres and rank by geometric prominence.',
-  },
-  {
-    num: '02',
-    title: 'Find the Part',
-    detail: 'Segment and isolate the physical part boundary in the photograph.',
-  },
-  {
-    num: '03',
-    title: 'Match Photo to Drawing',
-    detail:
-      'Run a quick shape screen followed by full checks of shortlisted candidates or flag UNKNOWN PART.',
-  },
-  {
-    num: '04',
-    title: 'Align Drawing to Photo',
-    detail:
-      'Apply rotation, scale, opposite-face mirroring, and perspective correction.',
-  },
-  {
-    num: '05',
-    title: 'Check Every Feature',
-    detail:
-      'Verify presence, size, and centre-to-centre position against tolerance and guard band.',
-  },
-  {
-    num: '06',
-    title: 'Generate Outputs',
-    detail:
-      'Produce one annotated image per photograph alongside CSV, JSON, and summary files.',
-  },
-];
-
-const FEATURE_FAMILIES = [
-  {
-    title: 'Holes & Bolt Circles',
-    detail:
-      'Circular through-holes, blind holes, and concentric bolt-circle patterns fitted via circle estimation.',
-  },
-  {
-    title: 'Openings, Windows & Pockets',
-    detail:
-      'Rectangular cutouts and internal pockets fitted via four-edge line fitting, rejecting ragged scratch texture.',
-  },
-  {
-    title: 'Pins, Bosses & Notches',
-    detail:
-      'Raised bosses, locating pins, and outer rim indexing notches verified at expected angular positions.',
-  },
-  {
-    title: 'Outlines, Bores & Rings',
-    detail:
-      'Classifies part geometry as round, rectangular, polygon, or irregular to select applicable feature families.',
-  },
-];
 
 export function LandingPage() {
   const { t, language, setLanguage, displayPrefs } = useApp();
   const [techExpanded, setTechExpanded] = useState(false);
-  const [heroModelId, setHeroModelId] = useState<HardwareModelId>('model-a');
-  const [explodedModelId, setExplodedModelId] = useState<HardwareModelId>('model-a');
-  const [activeModelId, setActiveModelId] = useState<HardwareModelId>('model-c');
 
-  const activeSpec = HARDWARE_MODEL_SPECS[activeModelId];
+  const primarySpec = localizeHardwareSpec(HARDWARE_MODEL_SPECS['model-a'], language);
 
   const statusCards: { status: FeatureStatus; label: string; desc: string }[] = [
     { status: 'OK', label: t.statuses.okLabel, desc: t.statuses.okDesc },
@@ -128,7 +61,7 @@ export function LandingPage() {
     <div id="top" className="min-h-screen bg-[#F2F5F7] text-[#17232D]">
       <PublicNavbar />
 
-      {/* HERO SECTION */}
+      {/* HERO SECTION — Single 3D Hardware Model Only */}
       <section className="border-b border-[#DCE3E8] bg-[#FFFFFF]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <motion.div
@@ -138,7 +71,7 @@ export function LandingPage() {
             className="lg:col-span-5 space-y-6"
           >
             <div className="text-xs font-mono tracking-wide text-[#087E8B] font-semibold">
-              INDUSTRIAL MACHINE-VISION INSPECTION
+              {t.hero.eyebrow}
             </div>
 
             <h1
@@ -151,9 +84,12 @@ export function LandingPage() {
               {t.hero.headline}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#455563] leading-relaxed max-w-xl">
+            <ExpandableParagraph
+              collapsedLines={3}
+              className="text-base sm:text-lg text-[#455563] leading-relaxed max-w-xl"
+            >
               {t.hero.subheadline}
-            </p>
+            </ExpandableParagraph>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -172,48 +108,19 @@ export function LandingPage() {
             </div>
 
             <div className="pt-4 border-t border-[#DCE3E8] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#647586]">
-              <span>Top-down photograph workflow</span>
+              <span>{t.hero.bullet1}</span>
               <span aria-hidden="true">·</span>
-              <span>Drawing-based &amp; drawing-free modes</span>
+              <span>{t.hero.bullet2}</span>
               <span aria-hidden="true">·</span>
-              <span>Guard-band uncertainty aware</span>
+              <span>{t.hero.bullet3}</span>
             </div>
           </motion.div>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7">
             <HeroFlange3D
-              modelId={heroModelId}
+              modelId="model-a"
               reducedMotion={displayPrefs.reducedMotionOverride}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="text-[11px] font-mono text-[#647586]">
-                ACTIVE 3D MODEL:
-              </span>
-              <div className="inline-flex flex-wrap gap-1.5">
-                {MODEL_IDS.map((id) => {
-                  const compactLabels: Record<HardwareModelId, string> = {
-                    'model-a': 'Model A · 18H Flange',
-                    'model-b': 'Model B · 4H Collar',
-                    'model-c': 'Model C · Bracket (2H)',
-                    'model-d': 'Model D · Groove (18H)',
-                  };
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setHeroModelId(id)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
-                        heroModelId === id
-                          ? 'bg-[#087E8B] border-[#087E8B] text-white'
-                          : 'bg-[#F2F5F7] border-[#DCE3E8] text-[#455563] hover:bg-[#E9EFF2]'
-                      }`}
-                    >
-                      {compactLabels[id]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -227,34 +134,26 @@ export function LandingPage() {
             </h2>
           </div>
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-base text-[#455563] leading-relaxed">
+            <ExpandableParagraph
+              collapsedLines={2}
+              className="text-base text-[#455563] leading-relaxed"
+            >
               {t.landing.challengeBody}
-            </p>
+            </ExpandableParagraph>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="p-4 rounded-lg bg-[#FFFFFF] border border-[#DCE3E8]">
-                <div className="text-sm font-semibold text-[#17232D]">
-                  Repetitive Manual Checks
+              {t.landing.challengeCards.map((card) => (
+                <div key={card.title} className="p-4 rounded-lg bg-[#FFFFFF] border border-[#DCE3E8]">
+                  <div className="text-sm font-semibold text-[#17232D]">
+                    {card.title}
+                  </div>
+                  <ExpandableParagraph
+                    collapsedLines={2}
+                    className="text-xs text-[#647586] mt-1 leading-relaxed"
+                  >
+                    {card.body}
+                  </ExpandableParagraph>
                 </div>
-                <p className="text-xs text-[#647586] mt-1 leading-relaxed">
-                  Checking multi-hole patterns and notches one by one introduces operator fatigue.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-[#FFFFFF] border border-[#DCE3E8]">
-                <div className="text-sm font-semibold text-[#17232D]">
-                  Shift-to-Shift Variance
-                </div>
-                <p className="text-xs text-[#647586] mt-1 leading-relaxed">
-                  Consistent digital rules verify every feature at its exact drawing coordinate.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-[#FFFFFF] border border-[#DCE3E8]">
-                <div className="text-sm font-semibold text-[#17232D]">
-                  Traceable Documentation
-                </div>
-                <p className="text-xs text-[#647586] mt-1 leading-relaxed">
-                  Every inspected photograph leaves an annotated image, CSV, JSON, and summary.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </div>
@@ -274,18 +173,21 @@ export function LandingPage() {
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-mono text-[#087E8B] font-semibold mb-3">
                   <Layers className="w-4 h-4" aria-hidden="true" />
-                  <span>MODE 01 · DRAWING COMPARISON</span>
+                  <span>{t.landing.mode1Eyebrow}</span>
                 </div>
                 <h3 className="font-display text-xl font-bold text-[#17232D]">
                   {t.landing.drawingBasedTitle}
                 </h3>
-                <p className="text-sm text-[#455563] mt-2 leading-relaxed">
+                <ExpandableParagraph
+                  collapsedLines={2}
+                  className="text-sm text-[#455563] mt-2 leading-relaxed"
+                >
                   {t.landing.drawingBasedDesc}
-                </p>
+                </ExpandableParagraph>
                 <ul className="mt-4 space-y-1.5 text-xs text-[#455563]">
-                  <li>• Matches photograph to the right engineering drawing or flags UNKNOWN PART</li>
-                  <li>• Evaluates ± dimensional tolerance and detection thresholds separately</li>
-                  <li>• Flags missing features, extra unknown features, and soft hole walls</li>
+                  {t.landing.drawingBasedBullets.map((b) => (
+                    <li key={b}>• {b}</li>
+                  ))}
                 </ul>
               </div>
               <div className="mt-6">
@@ -293,7 +195,7 @@ export function LandingPage() {
                   to="/app/new"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087E8B] hover:text-[#066875]"
                 >
-                  <span>Try Drawing-Based Demo</span>
+                  <span>{t.landing.drawingBasedCta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -303,26 +205,29 @@ export function LandingPage() {
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-mono text-[#087E8B] font-semibold mb-3">
                   <Ruler className="w-4 h-4" aria-hidden="true" />
-                  <span>MODE 02 · REFERENCE-FREE GEOMETRY</span>
+                  <span>{t.landing.mode2Eyebrow}</span>
                 </div>
                 <h3 className="font-display text-xl font-bold text-[#17232D]">
                   {t.landing.drawingFreeTitle}
                 </h3>
-                <p className="text-sm text-[#455563] mt-2 leading-relaxed">
+                <ExpandableParagraph
+                  collapsedLines={2}
+                  className="text-sm text-[#455563] mt-2 leading-relaxed"
+                >
                   {t.landing.drawingFreeDesc}
-                </p>
+                </ExpandableParagraph>
                 <ul className="mt-4 space-y-1.5 text-xs text-[#455563]">
-                  <li>• Measures outlines, holes, hole patterns, notches, rings, and openings</li>
-                  <li>• Outputs exact pixel measurements when no reference size is supplied</li>
-                  <li>• Converts geometry to estimated mm from a single known reference dimension</li>
+                  {t.landing.drawingFreeBullets.map((b) => (
+                    <li key={b}>• {b}</li>
+                  ))}
                 </ul>
               </div>
               <div className="mt-6">
                 <Link
-                  to="/app/new?mode=drawing-free"
+                  to="/app/results"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087E8B] hover:text-[#066875]"
                 >
-                  <span>Try Drawing-Free Demo</span>
+                  <span>{t.landing.drawingFreeCta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -331,129 +236,81 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3. HARDWARE EXPLORER: SCROLL-CONTROLLED EXPLODED 3D SECTION + GEOMETRY MODELS */}
+      {/* 3. SINGLE 3D HARDWARE ARCHITECTURE EXPLORER */}
       <section id="technology" className="py-14 lg:py-20 border-b border-[#DCE3E8]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-10">
-          <div className="space-y-6">
-            <div className="max-w-3xl">
-              <div className="text-xs font-mono text-[#087E8B] font-semibold mb-2">
-                SCROLL-CONTROLLED 3D ASSEMBLY
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
-                {t.landing.explodedTitle}
-              </h2>
-              <p className="text-sm sm:text-base text-[#455563] mt-2 leading-relaxed">
-                {t.landing.explodedSubtitle}
-              </p>
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-8">
+          <div className="max-w-3xl">
+            <div className="text-xs font-mono text-[#087E8B] font-semibold mb-2">
+              {t.landing.explodedEyebrow}
             </div>
-
-            <ExplodedFlange3D
-              modelId={explodedModelId}
-              onModelChange={setExplodedModelId}
-              reducedMotion={displayPrefs.reducedMotionOverride}
-            />
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
+              {t.landing.explodedTitle}
+            </h2>
+            <ExpandableParagraph
+              collapsedLines={2}
+              className="text-sm sm:text-base text-[#455563] mt-2 leading-relaxed"
+            >
+              {t.landing.explodedSubtitle}
+            </ExpandableParagraph>
           </div>
 
-          {/* 3D Component Variant Explorer — Exact Hole Counts & Geometry Breakdown */}
-          <div className="p-6 rounded-xl border border-[#DCE3E8] bg-[#FFFFFF] space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <div className="text-xs font-mono text-[#087E8B] font-semibold">
-                  3D HARDWARE ARCHITECTURE EXPLORER · CIRCULAR &amp; IRREGULAR COMPONENTS
-                </div>
-                <h3 className="font-display text-xl font-bold text-[#17232D] mt-1">
-                  Separate 3D Models for Flanges, Collars &amp; Irregular Brackets
-                </h3>
-                <p className="text-xs sm:text-sm text-[#455563] mt-1">
-                  Procedural 3D models built with genuine extruded through-holes, indexing notches, concentric grooves, and irregular contours derived from component geometry specs.
-                </p>
-              </div>
+          <ExplodedFlange3D
+            reducedMotion={displayPrefs.reducedMotionOverride}
+          />
 
-              <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-[#E9EFF2] border border-[#DCE3E8]">
-                {MODEL_IDS.map((mId) => (
-                  <button
-                    key={mId}
-                    type="button"
-                    onClick={() => setActiveModelId(mId)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      activeModelId === mId
-                        ? 'bg-[#FFFFFF] text-[#17232D] shadow-sm font-semibold'
-                        : 'text-[#455563] hover:text-[#17232D]'
-                    }`}
-                  >
-                    {HARDWARE_MODEL_SPECS[mId].shortLabel}
-                  </button>
-                ))}
+          {/* Verified Geometry Summary Strip for the single 18-hole flange */}
+          <div className="p-6 rounded-xl border border-[#DCE3E8] bg-[#FFFFFF] grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-5 space-y-3">
+              <div className="text-xs font-mono font-semibold text-[#087E8B]">
+                {t.landing.primarySpecEyebrow}
               </div>
+              <h3 className="font-display text-lg font-bold text-[#17232D]">
+                {primarySpec.title}
+              </h3>
+              <ExpandableParagraph
+                collapsedLines={2}
+                className="text-xs sm:text-sm text-[#455563] leading-relaxed"
+              >
+                {primarySpec.geometrySummary}
+              </ExpandableParagraph>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7">
-                <ReferenceModel3DViewer
-                  modelId={activeModelId}
-                  reducedMotion={displayPrefs.reducedMotionOverride}
-                />
+            <div className="lg:col-span-4 space-y-2">
+              <div className="text-[11px] font-mono font-semibold text-[#087E8B]">
+                {t.landing.verifiedFeaturesHeading}
               </div>
+              <ul className="space-y-1">
+                {primarySpec.verifiedFeatures.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2 text-xs text-[#17232D]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-              <div className="lg:col-span-5 space-y-4">
-                {/* Verified Geometry Telemetry Strip */}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="p-3 rounded-lg bg-[#F2F5F7] border border-[#DCE3E8]">
-                    <div className="text-[10px] font-mono text-[#647586]">PERIPHERAL HOLES</div>
-                    <div className="text-xl font-bold font-mono text-[#17232D] mt-0.5 tabular-nums">
-                      {activeSpec.peripheralHoleCount}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#F2F5F7] border border-[#DCE3E8]">
-                    <div className="text-[10px] font-mono text-[#647586]">CENTRAL BORES</div>
-                    <div className="text-xl font-bold font-mono text-[#17232D] mt-0.5 tabular-nums">
-                      {activeSpec.centralBoreCount}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#F2F5F7] border border-[#DCE3E8]">
-                    <div className="text-[10px] font-mono text-[#647586]">FASTENERS</div>
-                    <div className="text-xl font-bold font-mono text-[#087E8B] mt-0.5 tabular-nums">
-                      {activeSpec.fastenerCount}
-                    </div>
+            <div className="lg:col-span-3 space-y-3">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-lg bg-[#F2F5F7] border border-[#DCE3E8]">
+                  <div className="text-[10px] font-mono text-[#647586]">{t.landing.peripheralHolesLabel}</div>
+                  <div className="text-xl font-bold font-mono text-[#17232D] mt-0.5 tabular-nums">
+                    {primarySpec.peripheralHoleCount}
                   </div>
                 </div>
-
-                {/* Verified Reference Features vs Illustrative Layers */}
-                <div className="p-4 rounded-lg bg-[#F8FAFB] border border-[#DCE3E8] space-y-3">
-                  <div>
-                    <div className="text-[11px] font-mono font-semibold text-[#087E8B] mb-1.5">
-                      VERIFIED REFERENCE GEOMETRY
-                    </div>
-                    <ul className="space-y-1">
-                      {activeSpec.verifiedFeatures.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-xs text-[#17232D]">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A] shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-2.5 border-t border-[#DCE3E8]">
-                    <div className="text-[11px] font-mono font-semibold text-[#B47814] mb-1.5">
-                      ILLUSTRATIVE ASSEMBLY LAYERS (EXPLODED VIEW)
-                    </div>
-                    <ul className="space-y-1 text-xs text-[#455563]">
-                      {activeSpec.illustrativeLayers.map((layer) => (
-                        <li key={layer}>• {layer}</li>
-                      ))}
-                    </ul>
+                <div className="p-3 rounded-lg bg-[#F2F5F7] border border-[#DCE3E8]">
+                  <div className="text-[10px] font-mono text-[#647586]">{t.landing.centralBoreLabel}</div>
+                  <div className="text-xl font-bold font-mono text-[#17232D] mt-0.5 tabular-nums">
+                    {primarySpec.centralBoreCount}
                   </div>
                 </div>
-
-                <Link
-                  to={`/app/new?model=${activeModelId}`}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#087E8B] text-white text-xs font-semibold hover:bg-[#066875] transition-colors"
-                >
-                  <span>Open {activeSpec.shortLabel} in Inspection Workspace</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
               </div>
+              <Link
+                to="/app/new"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#087E8B] text-white text-xs font-semibold hover:bg-[#066875] transition-colors"
+              >
+                <span>{t.landing.finalCtaButton}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
@@ -467,9 +324,12 @@ export function LandingPage() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
                 {t.landing.alignmentTitle}
               </h2>
-              <p className="text-sm sm:text-base text-[#455563] mt-2">
+              <ExpandableParagraph
+                collapsedLines={2}
+                className="text-sm sm:text-base text-[#455563] mt-2 leading-relaxed"
+              >
                 {t.landing.alignmentSubtitle}
-              </p>
+              </ExpandableParagraph>
             </div>
             <AlignmentDemo />
           </div>
@@ -479,9 +339,12 @@ export function LandingPage() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
                 {t.landing.scanTitle}
               </h2>
-              <p className="text-sm sm:text-base text-[#455563] mt-2">
+              <ExpandableParagraph
+                collapsedLines={2}
+                className="text-sm sm:text-base text-[#455563] mt-2 leading-relaxed"
+              >
                 {t.landing.scanSubtitle}
-              </p>
+              </ExpandableParagraph>
             </div>
             <InspectionScanDemo />
           </div>
@@ -495,13 +358,16 @@ export function LandingPage() {
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
               {t.landing.pipelineTitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#455563] mt-2">
-              Photos and engineering drawings move through six deterministic verification stages.
-            </p>
+            <ExpandableParagraph
+              collapsedLines={2}
+              className="text-sm sm:text-base text-[#455563] mt-2 leading-relaxed"
+            >
+              {t.landing.pipelineSubtitle}
+            </ExpandableParagraph>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PIPELINE_STAGES.map((stage) => (
+            {t.landing.pipelineStages.map((stage) => (
               <div
                 key={stage.num}
                 className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]"
@@ -509,9 +375,12 @@ export function LandingPage() {
                 <div className="text-xs font-mono font-semibold text-[#087E8B] mb-2">
                   {stage.num}. {stage.title}
                 </div>
-                <p className="text-sm text-[#455563] leading-relaxed">
+                <ExpandableParagraph
+                  collapsedLines={2}
+                  className="text-sm text-[#455563] leading-relaxed"
+                >
                   {stage.detail}
-                </p>
+                </ExpandableParagraph>
               </div>
             ))}
           </div>
@@ -525,13 +394,16 @@ export function LandingPage() {
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
               {t.landing.featureDetectionTitle}
             </h2>
-            <p className="text-sm text-[#455563] mt-2">
-              Outline shape classification automatically determines whether round families (bore, round_rim, bolt_circle, rim_notches, rings) or general hole/pattern families apply.
-            </p>
+            <ExpandableParagraph
+              collapsedLines={2}
+              className="text-sm text-[#455563] mt-2 leading-relaxed"
+            >
+              {t.landing.featureDetectionSubtitle}
+            </ExpandableParagraph>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {FEATURE_FAMILIES.map((item, idx) => (
+            {t.landing.featureFamilies.map((item, idx) => (
               <div
                 key={item.title}
                 className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7] flex flex-col justify-between gap-4"
@@ -584,15 +456,17 @@ export function LandingPage() {
                   <h3 className="text-sm font-semibold text-[#17232D]">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-[#455563] mt-2 leading-relaxed">
+                  <ExpandableParagraph
+                    collapsedLines={2}
+                    className="text-xs text-[#455563] mt-2 leading-relaxed"
+                  >
                     {item.detail}
-                  </p>
+                  </ExpandableParagraph>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Expandable technical explanation for candidate detection sources */}
           <div className="mt-6 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
             <button
               type="button"
@@ -600,7 +474,7 @@ export function LandingPage() {
               aria-expanded={techExpanded}
               className="w-full px-5 py-3.5 flex items-center justify-between text-left text-sm font-semibold text-[#17232D] hover:bg-[#E9EFF2] rounded-xl transition-colors"
             >
-              <span>Technical Details: Candidate Detection Sources &amp; Geometric Fitting</span>
+              <span>{t.landing.techDetailsToggle}</span>
               {techExpanded ? (
                 <ChevronUp className="w-4 h-4 text-[#087E8B]" />
               ) : (
@@ -610,31 +484,21 @@ export function LandingPage() {
 
             {techExpanded && (
               <div className="px-5 pb-5 pt-2 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-[#DCE3E8] text-xs text-[#455563] leading-relaxed">
-                <div>
-                  <div className="font-mono font-semibold text-[#17232D] mb-1">
-                    background
+                {t.landing.techSources.map((src) => (
+                  <div key={src.key}>
+                    <div className="font-mono font-semibold text-[#17232D] mb-1">
+                      {src.key}
+                    </div>
+                    {src.detail}
                   </div>
-                  Regions matching backdrop colour inside the part silhouette—effective for through-holes and openings over a lit stage.
-                </div>
-                <div>
-                  <div className="font-mono font-semibold text-[#17232D] mb-1">
-                    surface
-                  </div>
-                  Regions measurably darker or brighter than surrounding machined metal—effective for blind holes and recessed pockets.
-                </div>
-                <div>
-                  <div className="font-mono font-semibold text-[#17232D] mb-1">
-                    edges
-                  </div>
-                  Regions enclosed by sharp intensity gradients—effective for shadowed windows, pins, and bosses. Round candidates use circle fitting; rectangular candidates use four-edge line fitting to reject ragged scratches.
-                </div>
+                ))}
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 7. FIVE INSPECTION STATUSES */}
+      {/* 7. FIVE INSPECTION STATUSES (Never collapse status badges/labels!) */}
       <section className="py-14 lg:py-20 border-b border-[#DCE3E8]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
@@ -642,7 +506,7 @@ export function LandingPage() {
               {t.landing.statusesTitle}
             </h2>
             <p className="text-sm text-[#455563] mt-2">
-              Every feature status pairs an explicit written label and icon with its dedicated colour—never relying on hue alone.
+              {t.landing.statusesSubtitle}
             </p>
           </div>
 
@@ -671,20 +535,22 @@ export function LandingPage() {
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-mono text-[#087E8B] font-semibold mb-2">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                <span>METROLOGY RIGOR</span>
+                <span>{t.landing.metrologyEyebrow}</span>
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D]">
                 {t.landing.toleranceTitle}
               </h2>
-              <p className="text-sm text-[#455563] mt-3 leading-relaxed">
-                Rather than guessing near a borderline limit, PRODUCT QUALITY CHECK separates dimensional acceptance from feature detection and applies a per-photograph guard band.
-              </p>
+              <ExpandableParagraph
+                collapsedLines={2}
+                className="text-sm text-[#455563] mt-3 leading-relaxed"
+              >
+                {t.landing.toleranceSubtitle}
+              </ExpandableParagraph>
             </div>
 
-            {/* Visual Guard-Band Decision Scale Diagram */}
             <div className="p-4 rounded-xl bg-[#17232D] border border-[#2C3C4A] text-white">
               <div className="text-[11px] font-mono text-[#35D0BE] mb-2">
-                GUARD-BAND DECISION SCALE (±0.15 mm NOMINAL · ±0.038 mm UNCERTAINTY)
+                {t.landing.guardBandScaleTitle}
               </div>
               <svg viewBox="0 0 380 86" className="w-full h-auto">
                 <rect x="20" y="28" width="55" height="16" rx="2" fill="#DC5454" opacity="0.85" />
@@ -701,73 +567,50 @@ export function LandingPage() {
                   -0.15
                 </text>
                 <text x="190" y="12" textAnchor="middle" fill="#35D0BE" fontSize="9" fontFamily="JetBrains Mono, monospace">
-                  NOMINAL 0.00
+                  {t.landing.guardBandNominal}
                 </text>
                 <text x="283" y="13" textAnchor="middle" fill="#DCE3E8" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
                   +0.15
                 </text>
 
                 <text x="190" y="68" textAnchor="middle" fill="#16A36A" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fontWeight="600">
-                  OK (±0.112 mm)
+                  {t.statuses.okLabel}
                 </text>
                 <text x="97" y="68" textAnchor="middle" fill="#A3B832" fontSize="8" fontFamily="JetBrains Mono, monospace">
-                  GUARD BAND
+                  {t.landing.guardBandLabel}
                 </text>
                 <text x="283" y="68" textAnchor="middle" fill="#A3B832" fontSize="8" fontFamily="JetBrains Mono, monospace">
-                  GUARD BAND
+                  {t.landing.guardBandLabel}
                 </text>
                 <text x="45" y="68" textAnchor="middle" fill="#DC5454" fontSize="8" fontFamily="JetBrains Mono, monospace">
-                  FAIL
+                  {t.landing.guardBandFail}
                 </text>
                 <text x="335" y="68" textAnchor="middle" fill="#DC5454" fontSize="8" fontFamily="JetBrains Mono, monospace">
-                  FAIL
+                  {t.landing.guardBandFail}
                 </text>
               </svg>
             </div>
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                1. Dimensional Tolerance
-              </h3>
-              <p className="text-xs font-mono text-[#087E8B] mt-1">
-                tolerance.default_mm / --tol
-              </p>
-              <p className="text-xs text-[#455563] mt-2 leading-relaxed">
-                Determines whether the measured size and centre-to-centre coordinates meet the engineering drawing specification.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                2. Detection Tolerance
-              </h3>
-              <p className="text-xs font-mono text-[#087E8B] mt-1">
-                pos: max(1.0 mm, ½ size) · size: max(1.5 mm, ½ size)
-              </p>
-              <p className="text-xs text-[#455563] mt-2 leading-relaxed">
-                Determines how far a feature may be offset in position or size and still count as the same feature rather than missing or extra.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Guard-Band Uncertainty
-              </h3>
-              <p className="text-xs text-[#455563] mt-2 leading-relaxed">
-                Computed per photograph from pixel scale and measured edge scatter. Deviations falling within measurement uncertainty of the limit report NOT CONFIRMED instead of guessing.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Soft Hole Walls
-              </h3>
-              <p className="text-xs text-[#455563] mt-2 leading-relaxed">
-                A hole wall noticeably wider than the photograph&apos;s own sharp walls (due to chamfer glare or shadow) widens its diameter uncertainty and flags “Soft wall detected — diameter uncertainty increased.”
-              </p>
-            </div>
+            {t.landing.toleranceCards.map((card) => (
+              <div key={card.title} className="p-5 rounded-xl border border-[#DCE3E8] bg-[#F2F5F7]">
+                <h3 className="text-sm font-semibold text-[#17232D]">
+                  {card.title}
+                </h3>
+                {card.formula && (
+                  <p className="text-xs font-mono text-[#087E8B] mt-1">
+                    {card.formula}
+                  </p>
+                )}
+                <ExpandableParagraph
+                  collapsedLines={2}
+                  className="text-xs text-[#455563] mt-2 leading-relaxed"
+                >
+                  {card.body}
+                </ExpandableParagraph>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -782,42 +625,24 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]">
-              <ImageIcon className="w-5 h-5 text-[#087E8B] mb-3" />
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Annotated Image
-              </h3>
-              <p className="text-xs text-[#455563] mt-1.5 leading-relaxed">
-                One high-contrast visual overlay per inspected photograph showing OK, DETECTED, DEVIATES, MISSING, and UNKNOWN markers.
-              </p>
-            </div>
-            <div className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]">
-              <FileSpreadsheet className="w-5 h-5 text-[#087E8B] mb-3" />
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Feature CSV
-              </h3>
-              <p className="text-xs text-[#455563] mt-1.5 leading-relaxed">
-                Spreadsheet-ready nominal, measured, deviation, uncertainty, method, and status columns for SPC workflows.
-              </p>
-            </div>
-            <div className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]">
-              <ScanLine className="w-5 h-5 text-[#087E8B] mb-3" />
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Structured JSON
-              </h3>
-              <p className="text-xs text-[#455563] mt-1.5 leading-relaxed">
-                Machine-readable alignment transform, feature coordinates, warnings, and overall verdict payload.
-              </p>
-            </div>
-            <div className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]">
-              <FileText className="w-5 h-5 text-[#087E8B] mb-3" />
-              <h3 className="text-sm font-semibold text-[#17232D]">
-                Inspection Summary
-              </h3>
-              <p className="text-xs text-[#455563] mt-1.5 leading-relaxed">
-                Print-ready verification verdict (PERFECT, NOT CONFIRMED, MISMATCH, or UNKNOWN PART) with mismatch reasons.
-              </p>
-            </div>
+            {[ImageIcon, FileSpreadsheet, ScanLine, FileText].map((Icon, idx) => {
+              const card = t.landing.reportCards[idx];
+              if (!card) return null;
+              return (
+                <div key={card.title} className="p-5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8]">
+                  <Icon className="w-5 h-5 text-[#087E8B] mb-3" />
+                  <h3 className="text-sm font-semibold text-[#17232D]">
+                    {card.title}
+                  </h3>
+                  <ExpandableParagraph
+                    collapsedLines={2}
+                    className="text-xs text-[#455563] mt-1.5 leading-relaxed"
+                  >
+                    {card.body}
+                  </ExpandableParagraph>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -830,7 +655,7 @@ export function LandingPage() {
               {t.landing.finalCtaTitle}
             </h2>
             <p className="text-sm text-[#B8C2CC] mt-2 max-w-xl">
-              Explore the interactive frontend workspace with sample flange, collar, bracket, and drawing-free inspections.
+              {t.landing.finalCtaSubtitle}
             </p>
           </div>
           <Link
@@ -847,65 +672,60 @@ export function LandingPage() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs text-[#455563]">
           <div>
             <div className="font-display font-bold text-sm text-[#17232D]">
-              PRODUCT QUALITY CHECK
+              {t.brand}
             </div>
             <p className="mt-2 text-[#647586] leading-relaxed">
-              Industrial machine-vision and dimensional part inspection frontend prototype.
+              {t.landing.footerTagline}
             </p>
           </div>
           <div>
-            <div className="font-semibold text-[#17232D] mb-2">Product</div>
+            <div className="font-semibold text-[#17232D] mb-2">{t.landing.footerWorkspace}</div>
             <ul className="space-y-1.5">
               <li>
                 <Link to="/app" className="hover:text-[#087E8B]">
-                  Workspace Overview
+                  {t.sidebar.overview}
                 </Link>
               </li>
               <li>
                 <Link to="/app/new" className="hover:text-[#087E8B]">
-                  New Inspection
+                  {t.sidebar.newInspection}
                 </Link>
               </li>
               <li>
-                <Link to="/app/camera" className="hover:text-[#087E8B]">
-                  Camera Guidance
-                </Link>
-              </li>
-              <li>
-                <Link to="/app/results" className="hover:text-[#087E8B]">
-                  Inspection Results
+                <Link to="/app/history" className="hover:text-[#087E8B]">
+                  {t.sidebar.historyAndReports}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <div className="font-semibold text-[#17232D] mb-2">Documentation</div>
+            <div className="font-semibold text-[#17232D] mb-2">{t.landing.footerDocs}</div>
             <ul className="space-y-1.5">
               <li>
                 <a href="#how-it-works" className="hover:text-[#087E8B]">
-                  Six-Stage Pipeline
+                  {t.landing.pipelineTitle}
                 </a>
               </li>
               <li>
                 <a href="#technology" className="hover:text-[#087E8B]">
-                  3D Hardware Explorer
+                  {t.landing.explodedTitle}
                 </a>
               </li>
               <li>
                 <Link to="/login" className="hover:text-[#087E8B]">
-                  Demo Login
+                  {t.landing.footerDemoLogin}
                 </Link>
               </li>
               <li>
                 <Link to="/signup" className="hover:text-[#087E8B]">
-                  Demo Signup
+                  {t.landing.footerDemoSignup}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
             <div className="font-semibold text-[#17232D] mb-2">
-              Language &amp; Contact
+              {t.landing.footerLangContact}
             </div>
             <select
               aria-label="Footer language selector"
@@ -913,12 +733,12 @@ export function LandingPage() {
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
               className="px-2.5 py-1.5 rounded border border-[#DCE3E8] bg-[#F2F5F7] text-xs font-medium text-[#17232D] mb-2"
             >
-              <option value="en">English</option>
-              <option value="kn">ಕನ್ನಡ (Kannada)</option>
-              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="en">{t.nav.langEnglish}</option>
+              <option value="kn">{t.nav.langKannada}</option>
+              <option value="hi">{t.nav.langHindi}</option>
             </select>
             <p className="text-[#647586]">
-              Contact placeholder — configure enterprise contact details upon deployment.
+              {t.landing.footerContactNote}
             </p>
           </div>
         </div>

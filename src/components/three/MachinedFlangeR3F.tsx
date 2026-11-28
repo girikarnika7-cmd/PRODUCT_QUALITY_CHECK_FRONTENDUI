@@ -162,7 +162,7 @@ export function MachinedFlangeAssembly({
       0.024,
     );
     const outerCollar = createAnnularRingGeometry(outerR + 0.04, outerR - 0.14, 0.14, 0.02);
-    const lugAngles = [notchCenter + 0.35, notchCenter + 2.22, notchCenter + 4.32];
+    const lugAngles = [notchCenter + 0.32, notchCenter + 2.155, notchCenter + 4.154];
     const recessedChannel = createRecessedChannelFloorGeometry(1.56, 1.04, lugAngles, 0.12);
     const bronzeShim = createAnnularRingGeometry(1.98, 1.06, 0.022, 0.004, spec.holes);
     const hubCollar = createAnnularRingGeometry(1.06, boreR, isModelD ? 0.24 : 0.21, 0.028);
@@ -239,7 +239,7 @@ export function MachinedFlangeAssembly({
   const isModelB = modelId === 'model-b';
   const isModelD = modelId === 'model-d';
   const notchCenter = isModelD ? Math.PI * 1.24 : Math.PI * 0.85;
-  const lugAngles = [notchCenter + 0.35, notchCenter + 2.22, notchCenter + 4.32];
+  const lugAngles = [notchCenter + 0.32, notchCenter + 2.155, notchCenter + 4.154];
 
   return (
     <group>

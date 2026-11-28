@@ -5,6 +5,8 @@ import {
   MinusCircle,
   XCircle,
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { getStatusLabel, getVerdictLabel } from '../i18n/localizedData';
 import type { FeatureStatus, OverallVerdict } from '../types/inspection';
 
 export const FEATURE_STATUS_STYLES: Record<
@@ -44,7 +46,9 @@ export const FEATURE_STATUS_STYLES: Record<
 };
 
 export function FeatureStatusChip({ status }: { status: FeatureStatus }) {
+  const { language } = useApp();
   const cfg = FEATURE_STATUS_STYLES[status];
+  const label = getStatusLabel(status, language);
   const Icon =
     status === 'OK'
       ? CheckCircle2
@@ -66,12 +70,13 @@ export function FeatureStatusChip({ status }: { status: FeatureStatus }) {
       }}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{cfg.label}</span>
+      <span>{label}</span>
     </span>
   );
 }
 
 export function VerdictBadge({ verdict }: { verdict: OverallVerdict }) {
+  const { language } = useApp();
   const map: Record<
     OverallVerdict,
     { color: string; bg: string; border: string; Icon: typeof CheckCircle2 }
@@ -103,6 +108,7 @@ export function VerdictBadge({ verdict }: { verdict: OverallVerdict }) {
   };
 
   const { color, bg, border, Icon } = map[verdict];
+  const label = getVerdictLabel(verdict, language);
 
   return (
     <span
@@ -110,7 +116,7 @@ export function VerdictBadge({ verdict }: { verdict: OverallVerdict }) {
       style={{ color, backgroundColor: bg, borderColor: border }}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{verdict}</span>
+      <span>{label}</span>
     </span>
   );
 }

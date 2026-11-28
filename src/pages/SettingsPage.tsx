@@ -16,6 +16,8 @@ export function SettingsPage() {
     updateNotifications,
     displayPrefs,
     updateDisplayPrefs,
+    emptyModePreview,
+    setEmptyModePreview,
   } = useApp();
 
   const [fullName, setFullName] = useState(profile.fullName);
@@ -36,14 +38,14 @@ export function SettingsPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={SPRING_TRANSITION}
       className="space-y-6 max-w-4xl"
     >
       <div>
         <div className="text-xs font-mono text-[#087E8B] font-semibold">
-          LOCAL UI PREFERENCES · LIGHT THEME
+          {t.settings.eyebrow}
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#17232D] mt-1">
           {t.inspection.settingsTitle}
@@ -51,9 +53,9 @@ export function SettingsPage() {
       </div>
 
       {savedNotice && (
-        <div className="px-4 py-2.5 rounded-lg border border-[#16A36A]/35 bg-[#16A36A]/10 text-xs font-medium text-[#16A36A] inline-flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Demo profile preferences updated locally.</span>
+        <div className="px-4 py-2.5 rounded-lg border border-[#16A36A]/35 bg-[#16A36A]/10 text-xs font-medium text-[#15803D] inline-flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#16A36A]" />
+          <span>{t.settings.savedNotice}</span>
         </div>
       )}
 
@@ -63,7 +65,7 @@ export function SettingsPage() {
         className="p-6 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8] space-y-4"
       >
         <h2 className="text-base font-semibold text-[#17232D]">
-          Demo Profile &amp; Company Details
+          {t.settings.profileSectionTitle}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -72,7 +74,7 @@ export function SettingsPage() {
               htmlFor="set-fullname"
               className="block text-xs font-medium text-[#17232D] mb-1"
             >
-              Inspector Name (Demo)
+              {t.settings.inspectorNameLabel}
             </label>
             <input
               id="set-fullname"
@@ -88,7 +90,7 @@ export function SettingsPage() {
               htmlFor="set-company"
               className="block text-xs font-medium text-[#17232D] mb-1"
             >
-              Company Name (Editable Demo)
+              {t.settings.companyNameLabel}
             </label>
             <input
               id="set-company"
@@ -104,7 +106,7 @@ export function SettingsPage() {
               htmlFor="set-email"
               className="block text-xs font-medium text-[#17232D] mb-1"
             >
-              Work Email (Demo)
+              {t.settings.workEmailLabel}
             </label>
             <input
               id="set-email"
@@ -120,7 +122,7 @@ export function SettingsPage() {
               htmlFor="set-lang"
               className="block text-xs font-medium text-[#17232D] mb-1"
             >
-              Interface Language
+              {t.settings.interfaceLangLabel}
             </label>
             <select
               id="set-lang"
@@ -128,9 +130,9 @@ export function SettingsPage() {
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
               className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] bg-[#E9EFF2] text-sm text-[#17232D]"
             >
-              <option value="en">English (Default)</option>
-              <option value="kn">ಕನ್ನಡ (Kannada)</option>
-              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="en">{t.nav.langEnglish}</option>
+              <option value="kn">{t.nav.langKannada}</option>
+              <option value="hi">{t.nav.langHindi}</option>
             </select>
           </div>
         </div>
@@ -147,25 +149,25 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="p-6 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8] space-y-3">
           <h2 className="text-base font-semibold text-[#17232D]">
-            Notification Preferences (Local UI)
+            {t.settings.notifTitle}
           </h2>
           {(
             [
               {
                 key: 'mismatchAlerts',
-                label: 'Highlight MISMATCH inspection verdicts',
+                label: t.settings.notifMismatch,
               },
               {
                 key: 'guardBandWarnings',
-                label: 'Show guard-band NOT CONFIRMED notices',
+                label: t.settings.notifGuardBand,
               },
               {
                 key: 'softWallAdvisories',
-                label: 'Display soft hole wall uncertainty advisories',
+                label: t.settings.notifSoftWall,
               },
               {
                 key: 'dailyDigest',
-                label: 'Include daily batch summary reminder (Demo)',
+                label: t.settings.notifDailyDigest,
               },
             ] as const
           ).map((item) => (
@@ -188,11 +190,11 @@ export function SettingsPage() {
 
         <div className="p-6 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8] space-y-3">
           <h2 className="text-base font-semibold text-[#17232D]">
-            Display Preferences
+            {t.settings.displayTitle}
           </h2>
 
           <label className="flex items-center justify-between gap-3 py-1.5 text-xs text-[#455563] cursor-pointer">
-            <span>Show feature IDs on annotated overlays</span>
+            <span>{t.settings.showFeatureIds}</span>
             <input
               type="checkbox"
               checked={displayPrefs.showFeatureIdsOnOverlay}
@@ -206,7 +208,7 @@ export function SettingsPage() {
           </label>
 
           <label className="flex items-center justify-between gap-3 py-1.5 text-xs text-[#455563] cursor-pointer">
-            <span>Reduce 3D motion intensity</span>
+            <span>{t.settings.reduceMotion}</span>
             <input
               type="checkbox"
               checked={displayPrefs.reducedMotionOverride}
@@ -219,8 +221,18 @@ export function SettingsPage() {
             />
           </label>
 
+          <label className="flex items-center justify-between gap-3 py-1.5 text-xs text-[#455563] cursor-pointer">
+            <span>{t.settings.previewEmptyDataset}</span>
+            <input
+              type="checkbox"
+              checked={emptyModePreview}
+              onChange={(e) => setEmptyModePreview(e.target.checked)}
+              className="accent-[#087E8B]"
+            />
+          </label>
+
           <div className="pt-2 border-t border-[#DCE3E8] text-xs text-[#647586]">
-            Theme: Industrial Precision Light Theme (locked in this version).
+            {t.settings.themeNote}
           </div>
         </div>
       </div>
@@ -228,10 +240,10 @@ export function SettingsPage() {
       {/* About PRODUCT QUALITY CHECK */}
       <div className="p-6 rounded-xl bg-[#FFFFFF] border border-[#DCE3E8] space-y-2">
         <h2 className="text-base font-semibold text-[#17232D]">
-          About PRODUCT QUALITY CHECK
+          {t.settings.aboutTitle}
         </h2>
         <p className="text-xs text-[#455563] leading-relaxed">
-          PRODUCT QUALITY CHECK inspects machined and sheet-metal hardware against engineering drawings using ordinary top-down photographs, as well as drawing-free geometry measurement in pixels or reference-calibrated millimetres. This frontend prototype uses local mock datasets and browser-local file previews ready for future backend integration.
+          {t.settings.aboutBody}
         </p>
       </div>
     </motion.div>

@@ -9,10 +9,7 @@ import { NewInspectionPage } from './pages/NewInspectionPage';
 import { CameraInspectionPage } from './pages/CameraInspectionPage';
 import { InspectionProcessPage } from './pages/InspectionProcessPage';
 import { InspectionResultsPage } from './pages/InspectionResultsPage';
-import { DrawingLibraryPage } from './pages/DrawingLibraryPage';
-import { InspectionHistoryPage } from './pages/InspectionHistoryPage';
-import { AnalysisPage } from './pages/AnalysisPage';
-import { ReportsPage } from './pages/ReportsPage';
+import { HistoryAndReportsPage } from './pages/HistoryAndReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 export default function App() {
@@ -30,11 +27,19 @@ export default function App() {
             <Route path="camera" element={<CameraInspectionPage />} />
             <Route path="process" element={<InspectionProcessPage />} />
             <Route path="results" element={<InspectionResultsPage />} />
-            <Route path="library" element={<DrawingLibraryPage />} />
-            <Route path="history" element={<InspectionHistoryPage />} />
-            <Route path="analysis" element={<AnalysisPage />} />
-            <Route path="reports" element={<ReportsPage />} />
+            <Route path="history" element={<HistoryAndReportsPage />} />
             <Route path="settings" element={<SettingsPage />} />
+
+            {/* Clean redirects from consolidated routes */}
+            <Route
+              path="analysis"
+              element={<Navigate to="/app/history?tab=analysis" replace />}
+            />
+            <Route
+              path="reports"
+              element={<Navigate to="/app/history?tab=reports" replace />}
+            />
+            <Route path="*" element={<Navigate to="/app" replace />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

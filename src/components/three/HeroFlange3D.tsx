@@ -6,6 +6,8 @@ import { detectSoftwareWebGL } from './flangeBuilder';
 import { HARDWARE_MODEL_SPECS, type HardwareModelId } from './hardwareSpecs';
 import { MachinedFlangeAssembly } from './MachinedFlangeR3F';
 import { stepSpring, type SpringState } from '../../lib/springPhysics';
+import { useApp } from '../../context/AppContext';
+import { localizeHardwareSpec } from '../../i18n/localizedData';
 
 interface HeroFlange3DProps {
   modelId?: HardwareModelId;
@@ -170,12 +172,13 @@ export function HeroFlange3D({
   modelId = 'model-a',
   reducedMotion = false,
 }: HeroFlange3DProps) {
+  const { t, language } = useApp();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglReady, setWebglReady] = useState(true);
   const [isInView, setIsInView] = useState(true);
   const [isSoftwareGl] = useState(() => detectSoftwareWebGL());
   const pointerRef = useRef({ x: 0, y: 0 });
-  const spec = HARDWARE_MODEL_SPECS[modelId];
+  const spec = localizeHardwareSpec(HARDWARE_MODEL_SPECS[modelId], language);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -297,40 +300,40 @@ export function HeroFlange3D({
         <div className="text-[#35D0BE] font-medium">{spec.code}</div>
         <div className="text-[#94A3B3]">
           {spec.shapeClass === 'round'
-            ? 'Machined aluminium · Rim notch profile'
-            : 'Asymmetric stamped sheet-metal profile'}
+            ? t.threeD.machinedProfileNote
+            : t.threeD.irregularProfileNote}
         </div>
       </div>
 
       <div className="pointer-events-none absolute top-3.5 right-3.5 z-20 hidden sm:block rounded bg-[#17232D]/82 border border-[#2B3B48]/80 px-2.5 py-1.5 text-right text-xs font-mono text-[#DCE3E8]">
         <div className="text-[#35D0BE] font-medium">
           {spec.centralBoreCount > 0
-            ? `CENTRAL BORE · ${spec.centralBoreCount} THROUGH-BORE`
-            : 'CENTRAL OPENING · 1 RECT WINDOW'}
+            ? `${t.threeD.centralBoreHeader} · ${spec.centralBoreCount}`
+            : t.threeD.centralOpeningHeader}
         </div>
         <div className="text-[#94A3B3]">
           {spec.centralBoreCount > 0
-            ? 'Clean circular bore · Raised hub ring'
-            : 'Four-edge punched cutout + boss pin'}
+            ? t.threeD.centralBoreSub
+            : t.threeD.centralOpeningSub}
         </div>
       </div>
 
       <div className="pointer-events-none absolute bottom-3.5 left-3.5 z-20 rounded bg-[#17232D]/82 border border-[#2B3B48]/80 px-2.5 py-1.5 text-xs font-mono text-[#DCE3E8]">
         <div className="text-[#35D0BE] font-medium">
-          PERIPHERAL HOLES · {spec.peripheralHoleCount} EXTRUDED
+          {t.threeD.peripheralHolesHeader.replace('{count}', String(spec.peripheralHoleCount))}
         </div>
         <div className="text-[#94A3B3]">
           {modelId === 'model-a' || modelId === 'model-d'
-            ? '3 × 6 clusters (15 clearance + 3 tapped)'
+            ? t.threeD.clusterSub
             : modelId === 'model-b'
-              ? '1 countersunk + 3 plain · Rim notch'
-              : '2 upper holes · No central circular bore'}
+              ? t.threeD.collarSub
+              : t.threeD.bracketSub}
         </div>
       </div>
 
       <div className="pointer-events-none absolute bottom-3.5 right-3.5 z-20 hidden sm:block rounded bg-[#17232D]/82 border border-[#2B3B48]/80 px-2.5 py-1.5 text-right text-xs font-mono text-[#94A3B3]">
-        <div>Drag to orbit · Move pointer to tilt</div>
-        <div className="text-[#35D0BE]">Illustrative 3D model from reference geometry</div>
+        <div>{t.threeD.orbitHint}</div>
+        <div className="text-[#35D0BE]">{t.threeD.modelFromRefHint}</div>
       </div>
     </div>
   );

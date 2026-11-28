@@ -114,8 +114,8 @@ function buildBracket2HoleCoordinates(): HoleCoordinate[] {
 export const HARDWARE_MODEL_SPECS: Record<HardwareModelId, HardwareModelSpec> = {
   'model-a': {
     id: 'model-a',
-    code: 'MODEL A · 18-HOLE FLANGE',
-    shortLabel: 'Model A · Circular Flange (18H)',
+    code: 'PRECISION FLANGE · 18-HOLE GEOMETRY',
+    shortLabel: 'Precision Flange · 18-Hole Geometry',
     title: 'Circular Machined Flange with 18 Peripheral Holes & Rim Notch',
     geometrySummary:
       'Derived from repository circular flange geometry: central through bore, concentric stepped recessed channel with 3 internal lug pockets, 18 peripheral through-holes in 3×6 clusters (15 clearance + 3 smaller tapped), and wide outer-rim notch.',

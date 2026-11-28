@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { HARDWARE_MODEL_SPECS, type HardwareModelId } from '../three/hardwareSpecs';
+import { HARDWARE_MODEL_SPECS } from '../three/hardwareSpecs';
 import { POINT_TO_POINT_SPRING } from '../../lib/motion';
+import { useApp } from '../../context/AppContext';
 
 interface AlignmentStage {
   id: string;
@@ -25,7 +26,7 @@ const ALIGNMENT_STAGES: AlignmentStage[] = [
   {
     id: 'slide',
     title: '01. Drawing Read & Side Identification',
-    detail: 'Reads nominal bore/opening, outline contour, notch, and exact hole coordinates.',
+    detail: 'Reads nominal bore, outer rim, indexing notch, and 18 peripheral hole coordinates.',
     translateX: -44,
     translateY: 16,
     rotation: 26,
@@ -73,7 +74,7 @@ const ALIGNMENT_STAGES: AlignmentStage[] = [
   {
     id: 'perspective',
     title: '04. Perspective Correction',
-    detail: 'Compensates camera tilt keystone using hole-pair and corner projective fit.',
+    detail: 'Compensates camera tilt keystone using hole-pair and rim projective fit.',
     translateX: 0,
     translateY: 0,
     rotation: 0,
@@ -104,18 +105,10 @@ const ALIGNMENT_STAGES: AlignmentStage[] = [
   },
 ];
 
-type AlignSampleId = 'model-a' | 'model-b' | 'model-c';
-
-const ALIGN_SAMPLES: { id: AlignSampleId; label: string }[] = [
-  { id: 'model-a', label: 'Model A · Circular Flange (18H)' },
-  { id: 'model-b', label: 'Model B · Notched Collar (4H)' },
-  { id: 'model-c', label: 'Model C · Irregular Bracket (2H + Window)' },
-];
-
 export function AlignmentDemo() {
+  const { t } = useApp();
   const [stageIdx, setStageIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [sampleId, setSampleId] = useState<AlignSampleId>('model-a');
 
   useEffect(() => {
     if (!playing) return;
@@ -126,36 +119,21 @@ export function AlignmentDemo() {
   }, [playing]);
 
   const stage = ALIGNMENT_STAGES[stageIdx];
-  const spec = HARDWARE_MODEL_SPECS[sampleId];
-
-  // Map 3D coordinate system (radius ~2.16) into SVG viewport around (220, 165)
-  const scaleCoord = sampleId === 'model-c' ? 42 : 34;
+  const stageText = t.alignmentDemo.stages[stageIdx] ?? stage;
+  const spec = HARDWARE_MODEL_SPECS['model-a'];
+  const scaleCoord = 34;
 
   return (
     <div className="rounded-xl border border-[#DCE3E8] bg-[#FFFFFF] overflow-hidden">
       <div className="px-5 py-3 bg-[#F8FAFB] border-b border-[#DCE3E8] flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] font-mono font-semibold text-[#087E8B]">
-          PROCEDURAL HARDWARE ALIGNMENT · {spec.code} (ILLUSTRATIVE DEMO)
+          {t.alignmentDemo.bannerLeft}
         </span>
-        <div className="inline-flex flex-wrap gap-1.5">
-          {ALIGN_SAMPLES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                setSampleId(s.id);
-                setStageIdx(0);
-              }}
-              className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
-                sampleId === s.id
-                  ? 'bg-[#087E8B] border-[#087E8B] text-white'
-                  : 'bg-[#FFFFFF] border-[#DCE3E8] text-[#455563] hover:bg-[#E9EFF2]'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <span className="text-[11px] font-mono text-[#647586]">
+          {t.alignmentDemo.bannerRight
+            .replace('{current}', String(stageIdx + 1))
+            .replace('{total}', String(ALIGNMENT_STAGES.length))}
+        </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -168,7 +146,7 @@ export function AlignmentDemo() {
 
           <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
             <span className="text-[#35D0BE] font-semibold">
-              CAD DRAWING ↔ PROCEDURAL PART ALIGNMENT · SPRING KINEMATICS
+              {t.alignmentDemo.viewportHeader}
             </span>
             <div className="flex items-center gap-2 text-[#B8C2CC] tabular-nums">
               <span>ROT {stage.telemetry.rot}</span>
@@ -270,7 +248,7 @@ export function AlignmentDemo() {
                 fontSize="8.5"
                 fontFamily="JetBrains Mono, monospace"
               >
-                {sampleId === 'model-c' ? 'IRREGULAR SHEET' : 'CIRCULAR PROFILE'}
+                CIRCULAR FLANGE
               </text>
               <text
                 x="24"
@@ -305,12 +283,12 @@ export function AlignmentDemo() {
                   MIRROR | {stage.telemetry.mirror}
                 </text>
                 <text x="5" y="33" fill="#DCE3E8" fontSize="7.5" fontFamily="JetBrains Mono, monospace">
-                  PART | {sampleId.toUpperCase()}
+                  PATTERN | 3×6 CLUSTER
                 </text>
               </g>
             </g>
 
-            {/* Right Alignment Stage: Procedural Machined Metallic Part + Spring CAD Wireframe */}
+            {/* Right Alignment Stage: Single 18-Hole Flange + Spring CAD Wireframe */}
             <g transform="translate(122, 0)">
               <rect
                 x="84"
@@ -323,91 +301,31 @@ export function AlignmentDemo() {
                 strokeWidth="1.5"
               />
 
-              {/* Procedural Physical Hardware Render */}
               <motion.g
                 initial={false}
                 animate={{ opacity: stage.partOpacity }}
                 transition={POINT_TO_POINT_SPRING}
               >
-                {sampleId === 'model-c' ? (
-                  <g transform="translate(220, 165)">
-                    <path
-                      d="M -78 -16 A 24 24 0 0 1 -56 -42 L 56 -42 A 24 24 0 0 1 75 -16 L 62 46 Q 55 56 32 56 L -34 56 Q -48 56 -48 42 L -48 8 Q -70 4 -78 -16 Z"
-                      fill="url(#alignMetalPlate)"
-                      stroke="#DCE3E8"
-                      strokeWidth="1.8"
-                    />
-                    <rect
-                      x="-26"
-                      y="-14"
-                      width="50"
-                      height="46"
+                <g transform="translate(220, 165)">
+                  <circle cx="0" cy="0" r="74" fill="url(#alignMetalPlate)" stroke="#DCE3E8" strokeWidth="1.5" />
+                  <path d="M -78 16 L -59 10 A 60 60 0 0 1 -55 44 L -68 50 Z" fill="#0F171E" />
+                  <circle cx="0" cy="0" r="53" fill="url(#alignRecessedChannel)" stroke="#647586" strokeWidth="1.2" />
+                  <circle cx="0" cy="0" r="36" fill="url(#alignMetalPlate)" stroke="#94A3B3" strokeWidth="1.5" />
+                  <circle cx="0" cy="0" r="19" fill="#0F171E" stroke="#DCE3E8" strokeWidth="1.8" />
+                  {spec.holes.map((h) => (
+                    <circle
+                      key={h.id}
+                      cx={h.x * scaleCoord}
+                      cy={h.z * scaleCoord}
+                      r={h.radius * scaleCoord}
                       fill="#0F171E"
-                      stroke="#94A3B3"
-                      strokeWidth="1.6"
-                    />
-                    <circle cx="57" cy="-18" r="9.5" fill="#DCE3E8" stroke="#647586" strokeWidth="1.5" />
-                    {spec.holes.map((h) => (
-                      <circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord}
-                        fill="#0F171E"
-                        stroke="#DCE3E8"
-                        strokeWidth="1.2"
-                      />
-                    ))}
-                  </g>
-                ) : sampleId === 'model-b' ? (
-                  <g transform="translate(220, 165)">
-                    <path
-                      d="M -46 -44 L -38 -36 A 56 56 0 1 0 -55 -22 L -63 -30 A 66 66 0 1 1 -46 -44 Z"
-                      fill="url(#alignMetalPlate)"
                       stroke="#DCE3E8"
-                      strokeWidth="1.6"
+                      strokeWidth="1.1"
                     />
-                    <circle cx="0" cy="0" r="64" fill="url(#alignMetalPlate)" stroke="#94A3B3" strokeWidth="1.4" />
-                    {/* Notch cutout mask at upper-left */}
-                    <path d="M -64 -26 L -44 -20 L -36 -40 L -48 -52 Z" fill="#0F171E" />
-                    <circle cx="0" cy="0" r="34" fill="#CBD6E0" stroke="#7A8B9C" strokeWidth="1.5" />
-                    <circle cx="0" cy="0" r="17" fill="#0F171E" stroke="#94A3B3" strokeWidth="1.8" />
-                    {spec.holes.map((h) => (
-                      <circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord * 1.15}
-                        fill="#0F171E"
-                        stroke={h.countersunk ? '#E2EBF3' : '#94A3B3'}
-                        strokeWidth={h.countersunk ? '2' : '1.2'}
-                      />
-                    ))}
-                  </g>
-                ) : (
-                  <g transform="translate(220, 165)">
-                    <circle cx="0" cy="0" r="74" fill="url(#alignMetalPlate)" stroke="#DCE3E8" strokeWidth="1.5" />
-                    {/* Wide indexing notch at upper-left/lower-left corresponding to model-a */}
-                    <path d="M -78 16 L -59 10 A 60 60 0 0 1 -55 44 L -68 50 Z" fill="#0F171E" />
-                    <circle cx="0" cy="0" r="53" fill="url(#alignRecessedChannel)" stroke="#647586" strokeWidth="1.2" />
-                    <circle cx="0" cy="0" r="36" fill="url(#alignMetalPlate)" stroke="#94A3B3" strokeWidth="1.5" />
-                    <circle cx="0" cy="0" r="19" fill="#0F171E" stroke="#DCE3E8" strokeWidth="1.8" />
-                    {spec.holes.map((h) => (
-                      <circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord}
-                        fill="#0F171E"
-                        stroke="#DCE3E8"
-                        strokeWidth="1.1"
-                      />
-                    ))}
-                  </g>
-                )}
+                  ))}
+                </g>
               </motion.g>
 
-              {/* Engineering CAD Wireframe Overlay transformed via spring physics */}
               <motion.g
                 style={{ originX: '220px', originY: '165px' }}
                 initial={false}
@@ -423,88 +341,30 @@ export function AlignmentDemo() {
                 }}
                 transition={POINT_TO_POINT_SPRING}
               >
-                {sampleId === 'model-c' ? (
-                  <g transform="translate(220, 165)">
-                    <path
-                      d="M -78 -16 A 24 24 0 0 1 -56 -42 L 56 -42 A 24 24 0 0 1 75 -16 L 62 46 Q 55 56 32 56 L -34 56 Q -48 56 -48 42 L -48 8 Q -70 4 -78 -16 Z"
-                      fill="none"
-                      stroke="#35D0BE"
-                      strokeWidth="2"
-                      strokeDasharray="6 4"
+                <g transform="translate(220, 165)">
+                  <circle cx="0" cy="0" r="74" fill="none" stroke="#35D0BE" strokeWidth="2.1" strokeDasharray="7 4" />
+                  <circle cx="0" cy="0" r="53" fill="none" stroke="#8AB4F8" strokeWidth="1.3" strokeDasharray="4 4" />
+                  <circle cx="0" cy="0" r="19" fill="none" stroke="#16A36A" strokeWidth="2" />
+                  <path d="M -74 16 L -59 10 A 60 60 0 0 1 -55 44 L -68 50" fill="none" stroke="#E5A12A" strokeWidth="2.4" />
+                  {spec.holes.map((h, i) => (
+                    <motion.circle
+                      key={h.id}
+                      cx={h.x * scaleCoord}
+                      cy={h.z * scaleCoord}
+                      r={h.radius * scaleCoord + 1.2}
+                      fill={stage.snapMarkers ? '#16A36A' : 'none'}
+                      stroke={stage.snapMarkers ? '#16A36A' : '#35D0BE'}
+                      strokeWidth="1.4"
+                      initial={false}
+                      animate={{
+                        scale: stage.snapMarkers ? 1.05 : 0.9,
+                        opacity: stage.snapMarkers ? 0.95 : 0.65,
+                      }}
+                      transition={{ ...POINT_TO_POINT_SPRING, delay: stage.snapMarkers ? i * 0.015 : 0 }}
                     />
-                    <rect
-                      x="-26"
-                      y="-14"
-                      width="50"
-                      height="46"
-                      fill="rgba(53,208,190,0.08)"
-                      stroke="#35D0BE"
-                      strokeWidth="2"
-                    />
-                    <circle cx="57" cy="-18" r="10.5" fill="none" stroke="#16A36A" strokeWidth="1.8" />
-                    {spec.holes.map((h, i) => (
-                      <motion.circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord + 1.5}
-                        fill={stage.snapMarkers ? 'rgba(22,163,106,0.28)' : 'none'}
-                        stroke="#E5A12A"
-                        strokeWidth="1.8"
-                        initial={false}
-                        animate={{ scale: stage.snapMarkers ? 1.15 : 1 }}
-                        transition={{ ...POINT_TO_POINT_SPRING, delay: i * 0.05 }}
-                      />
-                    ))}
-                  </g>
-                ) : sampleId === 'model-b' ? (
-                  <g transform="translate(220, 165)">
-                    <circle cx="0" cy="0" r="64" fill="none" stroke="#35D0BE" strokeWidth="2.1" strokeDasharray="7 4" />
-                    <circle cx="0" cy="0" r="34" fill="none" stroke="#8AB4F8" strokeWidth="1.4" strokeDasharray="4 4" />
-                    <circle cx="0" cy="0" r="17" fill="none" stroke="#16A36A" strokeWidth="2" />
-                    <path d="M -64 -26 L -44 -20 L -36 -40 L -48 -52" fill="none" stroke="#E5A12A" strokeWidth="2.4" />
-                    {spec.holes.map((h, i) => (
-                      <motion.circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord * 1.35}
-                        fill={stage.snapMarkers ? 'rgba(22,163,106,0.25)' : 'none'}
-                        stroke={stage.snapMarkers ? '#16A36A' : '#35D0BE'}
-                        strokeWidth="1.8"
-                        initial={false}
-                        animate={{ scale: stage.snapMarkers ? 1.1 : 1 }}
-                        transition={{ ...POINT_TO_POINT_SPRING, delay: i * 0.05 }}
-                      />
-                    ))}
-                  </g>
-                ) : (
-                  <g transform="translate(220, 165)">
-                    <circle cx="0" cy="0" r="74" fill="none" stroke="#35D0BE" strokeWidth="2.1" strokeDasharray="7 4" />
-                    <circle cx="0" cy="0" r="53" fill="none" stroke="#8AB4F8" strokeWidth="1.3" strokeDasharray="4 4" />
-                    <circle cx="0" cy="0" r="19" fill="none" stroke="#16A36A" strokeWidth="2" />
-                    <path d="M -74 16 L -59 10 A 60 60 0 0 1 -55 44 L -68 50" fill="none" stroke="#E5A12A" strokeWidth="2.4" />
-                    {spec.holes.map((h, i) => (
-                      <motion.circle
-                        key={h.id}
-                        cx={h.x * scaleCoord}
-                        cy={h.z * scaleCoord}
-                        r={h.radius * scaleCoord + 1.2}
-                        fill={stage.snapMarkers ? '#16A36A' : 'none'}
-                        stroke={stage.snapMarkers ? '#16A36A' : '#35D0BE'}
-                        strokeWidth="1.4"
-                        initial={false}
-                        animate={{
-                          scale: stage.snapMarkers ? 1.05 : 0.9,
-                          opacity: stage.snapMarkers ? 0.95 : 0.65,
-                        }}
-                        transition={{ ...POINT_TO_POINT_SPRING, delay: stage.snapMarkers ? i * 0.015 : 0 }}
-                      />
-                    ))}
-                  </g>
-                )}
+                  ))}
+                </g>
 
-                {/* Datum Center Crosshairs */}
                 <line x1="120" y1="165" x2="320" y2="165" stroke="#35D0BE" strokeWidth="0.9" opacity="0.45" />
                 <line x1="220" y1="65" x2="220" y2="265" stroke="#35D0BE" strokeWidth="0.9" opacity="0.45" />
                 <text
@@ -515,16 +375,16 @@ export function AlignmentDemo() {
                   fontSize="9"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  ILLUSTRATIVE ALIGN FIT · {spec.peripheralHoleCount} HOLES
+                  ILLUSTRATIVE ALIGN FIT · 18 HOLES
                 </text>
               </motion.g>
             </g>
           </svg>
 
           <div className="relative z-20 flex items-center justify-between text-[11px] font-mono text-[#8495A5]">
-            <span>OUTLINE + HOLE-PAIR + PROJECTIVE FIT</span>
+            <span>{t.alignmentDemo.footerLeft}</span>
             <span className="text-[#35D0BE]">
-              {stage.snapMarkers ? 'FEATURE MARKERS ALIGNED' : 'SOLVING TRANSFORM...'}
+              {stage.snapMarkers ? t.alignmentDemo.footerAligned : t.alignmentDemo.footerSolving}
             </span>
           </div>
         </div>
@@ -534,7 +394,7 @@ export function AlignmentDemo() {
           <div>
             <div className="flex items-center justify-between gap-2 mb-4">
               <span className="text-xs font-mono text-[#087E8B] font-semibold">
-                STAGE {stageIdx + 1} OF {ALIGNMENT_STAGES.length}
+                {t.alignmentDemo.stagePrefix} {stageIdx + 1} {t.alignmentDemo.ofWord} {ALIGNMENT_STAGES.length}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
@@ -544,11 +404,11 @@ export function AlignmentDemo() {
                 >
                   {playing ? (
                     <>
-                      <Pause className="w-3.5 h-3.5" /> Pause
+                      <Pause className="w-3.5 h-3.5" /> {t.alignmentDemo.pause}
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5" /> Play
+                      <Play className="w-3.5 h-3.5" /> {t.alignmentDemo.play}
                     </>
                   )}
                 </button>
@@ -569,6 +429,7 @@ export function AlignmentDemo() {
             <div className="space-y-2">
               {ALIGNMENT_STAGES.map((item, idx) => {
                 const active = idx === stageIdx;
+                const trStage = t.alignmentDemo.stages[idx] ?? item;
                 return (
                   <button
                     key={item.id}
@@ -583,9 +444,9 @@ export function AlignmentDemo() {
                         : 'bg-[#FFFFFF] border-[#DCE3E8] text-[#455563] hover:bg-[#F2F5F7]'
                     }`}
                   >
-                    <div className="text-xs font-semibold">{item.title}</div>
+                    <div className="text-xs font-semibold">{trStage.title}</div>
                     <div className="text-xs text-[#647586] mt-0.5">
-                      {item.detail}
+                      {trStage.detail}
                     </div>
                   </button>
                 );
@@ -594,7 +455,7 @@ export function AlignmentDemo() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#DCE3E8] text-[11px] text-[#647586]">
-            Explanatory frontend animation illustrating drawing read, rotation/scale, mirror check, keystone correction, and feature snap.
+            {stageText.title} — {t.alignmentDemo.disclaimer}
           </div>
         </div>
       </div>

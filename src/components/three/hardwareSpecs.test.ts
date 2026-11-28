@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HARDWARE_MODEL_SPECS } from './hardwareSpecs';
 
-test('Model A & Model D match the 18-hole circular notched flange specification', () => {
-  assert.equal(HARDWARE_MODEL_SPECS['model-a'].peripheralHoleCount, 18);
-  assert.equal(HARDWARE_MODEL_SPECS['model-a'].holes.length, 18);
-  assert.equal(HARDWARE_MODEL_SPECS['model-a'].fastenerCount, 18);
-  assert.equal(HARDWARE_MODEL_SPECS['model-a'].centralBoreCount, 1);
+test('Primary flange matches PRECISION FLANGE · 18-HOLE GEOMETRY with 3x6 cluster arrangement', () => {
+  const flange = HARDWARE_MODEL_SPECS['model-a'];
+  assert.equal(flange.code, 'PRECISION FLANGE · 18-HOLE GEOMETRY');
+  assert.equal(flange.peripheralHoleCount, 18);
+  assert.equal(flange.holes.length, 18);
+  assert.equal(flange.fastenerCount, 18);
+  assert.equal(flange.centralBoreCount, 1);
 
   assert.equal(HARDWARE_MODEL_SPECS['model-d'].peripheralHoleCount, 18);
   assert.equal(HARDWARE_MODEL_SPECS['model-d'].holes.length, 18);

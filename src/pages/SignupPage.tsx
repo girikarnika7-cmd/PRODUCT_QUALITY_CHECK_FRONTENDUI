@@ -23,27 +23,27 @@ export function SignupPage() {
     setError(null);
 
     if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
+      setError(t.auth.nameRequiredError);
       return;
     }
     if (companyName.trim().length < 2) {
-      setError('Please enter your company name.');
+      setError(t.auth.companyRequiredError);
       return;
     }
     if (!email.trim().includes('@')) {
-      setError('Please enter a valid work email.');
+      setError(t.auth.invalidEmailError);
       return;
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t.auth.shortPasswordError);
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t.auth.passwordMismatchError);
       return;
     }
     if (!acceptedTerms) {
-      setError('Please acknowledge the frontend-only demo terms.');
+      setError(t.auth.acceptTermsError);
       return;
     }
 
@@ -86,9 +86,9 @@ export function SignupPage() {
             <div className="p-4 rounded-lg border border-[#16A36A]/35 bg-[#16A36A]/10 flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#16A36A] shrink-0 mt-0.5" />
               <div className="text-xs text-[#17232D] leading-relaxed">
-                <div className="font-semibold">Demo Workspace Ready</div>
+                <div className="font-semibold">{t.auth.workspaceReadyTitle}</div>
                 <p className="mt-1 text-[#455563]">
-                  Local session configured for {fullName} ({companyName}). No credentials were transmitted.
+                  {fullName} ({companyName}) — {t.auth.workspaceReadyDesc}
                 </p>
               </div>
             </div>
@@ -97,7 +97,7 @@ export function SignupPage() {
               onClick={() => navigate('/app')}
               className="w-full py-2.5 px-4 rounded-lg bg-[#087E8B] text-white text-sm font-semibold hover:bg-[#066875] transition-colors"
             >
-              Open Inspection Dashboard
+              {t.auth.openDashboardBtn}
             </button>
           </div>
         ) : (

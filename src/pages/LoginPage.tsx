@@ -21,11 +21,11 @@ export function LoginPage() {
     setError(null);
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setError('Please enter a valid work email address.');
+      setError(t.auth.invalidEmailError);
       return;
     }
     if (password.trim().length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t.auth.shortPasswordError);
       return;
     }
     loginDemo(trimmedEmail);
@@ -78,7 +78,7 @@ export function LoginPage() {
 
         {forgotNotice && (
           <div className="mb-4 px-3.5 py-2.5 rounded-lg border border-[#3985D6]/40 bg-[#3985D6]/10 text-xs text-[#17232D]">
-            Demo environment: use &ldquo;{t.auth.demoLoginButton}&rdquo; below or any 6+ character password.
+            {t.auth.forgotDemoNotice}
           </div>
         )}
 
@@ -182,7 +182,7 @@ export function LoginPage() {
         <div className="mt-6 pt-4 border-t border-[#DCE3E8] flex items-center justify-between text-xs text-[#647586]">
           <span>{t.auth.noAccount}</span>
           <Link to="/signup" className="text-[#087E8B] font-semibold hover:underline">
-            Create Account
+            {t.auth.createAccountButton}
           </Link>
         </div>
       </motion.div>
