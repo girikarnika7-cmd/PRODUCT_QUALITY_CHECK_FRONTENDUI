@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #F2F5F7;
+    --bg-surface: #FFFFFF;
+    --bg-secondary: #E9EFF2;
+    --accent-primary: #087E8B;
+    --accent-hover: #066875;
+    --accent-highlight: #35D0BE;
+    --text-heading: #17232D;
+    --text-body: #455563;
+    --text-secondary: #647586;
+    --border-hairline: #DCE3E8;
+    --disabled-tone: #AAB6C0;
+    --metallic-silver: #B8C2CC;
+    --steel-grey: #8495A5;
+  }
+
+  html {
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F2F5F7;
+    color: #17232D;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono, code, pre, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Precision engineering dot/hairline background grid */
+.precision-grid {
+  background-image:
+    linear-gradient(to right, rgba(132, 149, 165, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(132, 149, 165, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.precision-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(184, 194, 204, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184, 194, 204, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #FFFFFF !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
